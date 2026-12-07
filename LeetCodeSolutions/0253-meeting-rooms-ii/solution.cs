@@ -1,25 +1,16 @@
 public class Solution {
     public int MinMeetingRooms(int[][] intervals) {
-        if(intervals.Length == 0 || intervals.Length == 1) return intervals.Length;
+        Array.Sort(intervals, (a, b) => a[0].CompareTo(b[0]));
+        var minEndTimes = new PriorityQueue<int, int>();
 
-        int maxTime = 0;
-        foreach(var interval in intervals){
-            maxTime = Math.Max(maxTime, interval[1]);
+        foreach (var interv in intervals) {
+
+            if (minEndTimes.Count > 0 && interv[0] >= minEndTimes.Peek()) {
+                minEndTimes.Dequeue();
+            }
+            minEndTimes.Enqueue(interv[1], interv[1]);
         }
 
-        int[] timeline = new int[maxTime + 1];
-        foreach(var interval in intervals){
-            timeline[interval[0]]++;
-            timeline[interval[1]]--;
-        }
-
-        int result = 0;
-        int have = 0;
-        for(int i = 0; i < timeline.Length; i++){
-            have += timeline[i];
-            result = Math.Max(result, have);
-        }
-
-        return result;
+        return minEndTimes.Count;
     }
 }
