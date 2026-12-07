@@ -14,6 +14,7 @@ public class Solution {
 
             foreach(int pile in piles){
                 hours += (pile + mid - 1) / mid;
+                if(hours > h) break;
             }
 
             if(hours > h) left = mid + 1;
