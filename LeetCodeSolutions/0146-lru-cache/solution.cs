@@ -51,9 +51,7 @@ public class LRUCache {
     // 4. Implement Get/Put using the helpers
     
     public int Get(int key) {
-        if (!_cache.ContainsKey(key)) return -1;
-        
-        Node node = _cache[key];
+        if (!_cache.TryGetValue(key, out Node node)) return -1;
         
         // Update MRU (Most Recently Used) status
         RemoveNode(node);
@@ -63,9 +61,12 @@ public class LRUCache {
     }
 
     public void Put(int key, int value) {
-        // If it already exists, remove the old version first
-        if (_cache.ContainsKey(key)) {
-            RemoveNode(_cache[key]);
+        // If it already exists, update in-place (zero allocation) and move to head
+        if (_cache.TryGetValue(key, out Node existingNode)) {
+            existingNode.Value = value;
+            RemoveNode(existingNode);
+            InsertToHead(existingNode);
+            return;
         }
         
         // Create the new node, add to dictionary, and insert at MRU position
