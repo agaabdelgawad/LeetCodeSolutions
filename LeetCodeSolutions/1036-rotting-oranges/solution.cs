@@ -1,44 +1,41 @@
 public class Solution {
+    private static readonly (int dr, int dc)[] Directions = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+
     public int OrangesRotting(int[][] grid) {
-        int minutes = 0;
-        int freshCount = 0;
+        if (grid == null || grid.Length == 0 || grid[0].Length == 0) return 0;
+
         int rows = grid.Length;
         int cols = grid[0].Length;
-        Queue<int[]> queue = new Queue<int[]>();
-        int[][] directions = new int[][]{
-            new int[]{1, 0},
-            new int[]{-1, 0},
-            new int[]{0, 1},
-            new int[]{0, -1}
-        };
+        int freshCount = 0;
+        var queue = new Queue<(int r, int c)>();
 
-        for(int i = 0; i < rows; i++){
-            for(int j = 0; j < cols; j++){
-                if(grid[i][j] == 2) queue.Enqueue(new int[]{i, j});
-                else if(grid[i][j] == 1) freshCount++;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == 2) queue.Enqueue((r, c));
+                else if (grid[r][c] == 1) freshCount++;
             }
         }
 
-        while(queue.Count > 0 && freshCount > 0){
+        int minutes = 0;
+
+        while (queue.Count > 0 && freshCount > 0) {
             minutes++;
             int count = queue.Count;
 
-            while(count-- > 0){
-                int[] current = queue.Dequeue();
+            while (count-- > 0) {
+                var (r, c) = queue.Dequeue();
 
-                for(int k = 0; k < directions.Length; k++){
-                    int newRow = current[0] + directions[k][0];
-                    int newCol = current[1] + directions[k][1];
+                foreach (var (dr, dc) in Directions) {
+                    int nr = r + dr;
+                    int nc = c + dc;
 
-                    if(newRow >= 0 && newRow < rows &&
-                       newCol >= 0 && newCol < cols &&
-                       grid[newRow][newCol] == 1){
-                          grid[newRow][newCol] = 2;
-                          queue.Enqueue(new int[]{newRow, newCol});
-                          freshCount--;
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 1) {
+                        grid[nr][nc] = 2;
+                        freshCount--;
+                        queue.Enqueue((nr, nc));
                     }
                 }
-            }    
+            }
         }
 
         return freshCount == 0 ? minutes : -1;
