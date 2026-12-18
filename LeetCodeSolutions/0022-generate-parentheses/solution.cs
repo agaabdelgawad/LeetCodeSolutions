@@ -1,30 +1,29 @@
-public class Solution {  
-    private IList<string> _result;
-
+public class Solution {
     public IList<string> GenerateParenthesis(int n) {
-        _result = new List<string>();
+        var result = new List<string>();
+        var combination = new StringBuilder(n * 2);
 
-        AddParenthesis(new StringBuilder(), 0, 0, n);
+        Backtrack(0, 0);
 
-        return _result;
-    }
+        return result;
 
-    private void AddParenthesis(StringBuilder parentheses, int openCount, int closeCount, int n){
-        if(parentheses.Length == n * 2){
-            _result.Add(parentheses.ToString());
-            return;
-        }
+        void Backtrack(int open, int close) {
+            if (combination.Length == n * 2) {
+                result.Add(combination.ToString());
+                return;
+            }
 
-        if(openCount < n){
-            parentheses.Append("(");
-            AddParenthesis(parentheses, openCount + 1, closeCount, n);
-            parentheses.Length--;
-        }
+            if (open < n) {
+                combination.Append('(');
+                Backtrack(open + 1, close);
+                combination.Length--;
+            }
 
-        if(closeCount < openCount){
-            parentheses.Append(")");
-            AddParenthesis(parentheses, openCount, closeCount + 1, n);
-            parentheses.Length--;
+            if (close < open) {
+                combination.Append(')');
+                Backtrack(open, close + 1);
+                combination.Length--;
+            }
         }
     }
 }
