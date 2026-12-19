@@ -1,27 +1,29 @@
 public class Solution {
-    private IList<IList<int>> _result = new List<IList<int>>();
-    
     public IList<IList<int>> CombinationSum2(int[] candidates, int target) {
         Array.Sort(candidates);
+        var result = new List<IList<int>>();
+        var combination = new List<int>();
 
-        Backtrack(0, candidates, target, new List<int>(), 0);
+        Backtrack(0, 0);
 
-        return _result;
-    }
+        return result;
 
-    private void Backtrack(int start, int[] candidates, int target, IList<int> comb, int currentSum){
-        if(currentSum >= target) {
-            if(currentSum == target) _result.Add(new List<int>(comb));
-            return;
-        }
+        void Backtrack(int startIndex, int currentSum) {
+            if (currentSum == target) {
+                result.Add(new List<int>(combination));
+                return;
+            }
 
-        for(int i = start; i < candidates.Length; i++){
-            if(i > start && candidates[i] == candidates[i-1]) continue;
-            comb.Add(candidates[i]);
+            for (int i = startIndex; i < candidates.Length; i++) {
+                if (i > startIndex && candidates[i] == candidates[i - 1]) continue;
 
-            Backtrack(i+1, candidates, target, comb, currentSum + candidates[i]);
+                int nextSum = currentSum + candidates[i];
+                if (nextSum > target) break;
 
-            comb.RemoveAt(comb.Count - 1);
+                combination.Add(candidates[i]);
+                Backtrack(i + 1, nextSum);
+                combination.RemoveAt(combination.Count - 1);
+            }
         }
     }
 }
