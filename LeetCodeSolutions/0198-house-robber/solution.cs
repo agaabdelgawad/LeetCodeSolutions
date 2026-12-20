@@ -1,13 +1,14 @@
 public class Solution {
     public int Rob(int[] nums) {
-        int rob1 = 0, rob2 = 0, currentMax = 0;
+        int prev2 = 0; // dp[i - 2]
+        int prev1 = 0; // dp[i - 1]
 
         foreach (int num in nums) {
-            currentMax = Math.Max(num + rob1, rob2);
-            rob1 = rob2;
-            rob2 = currentMax;
+            int current = Math.Max(prev2 + num, prev1);
+            prev2 = prev1;
+            prev1 = current;
         }
-        
-        return currentMax;
+
+        return prev1;
     }
 }
