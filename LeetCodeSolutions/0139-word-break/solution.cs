@@ -1,19 +1,20 @@
 public class Solution {
     public bool WordBreak(string s, IList<string> wordDict) {
-        bool[] match = new bool[s.Length + 1];
-        match[0] = true;
+        int n = s.Length;
+        bool[] dp = new bool[n + 1];
+        dp[0] = true;
 
-        for(int i = 0; i < s.Length; i++){
-            if(!match[i]) continue;
-
+        for(int i = 1; i <= n; i++){
             foreach(string word in wordDict){
-                int nextIndex = i + word.Length;
-                if(nextIndex <= s.Length && s.Substring(i, nextIndex - i) == word){
-                    match[nextIndex] = true;
+                var wordLength = word.Length;
+
+                if(wordLength <= i && dp[i - wordLength] && s.AsSpan(i - wordLength, wordLength).SequenceEqual(word)){
+                    dp[i] = true;
+                    break;
                 }
             }
         }
 
-        return match[s.Length];
+        return dp[n];
     }
 }
